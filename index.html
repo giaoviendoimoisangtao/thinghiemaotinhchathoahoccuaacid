@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám Phá Tính Chất Hóa Học Của Acid Với Kim Loại</title>
+    <!-- Tailwind CSS for layout utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #1a1a1a; /* Dark background */
+            color: white;
+            overflow: hidden; /* Prevent scrolling */
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #333; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+
+        /* 3D Button Styles */
+        .btn-3d {
+            transition: all 0.1s;
+            box-shadow: 0px 4px 0px 0px #b99e04;
+            transform: translateY(0);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0px 0px 0px 0px #b99e04;
+        }
+
+        /* Glass Test Tube Style */
+        .test-tube {
+            width: 50px;
+            height: 250px;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-top: none;
+            border-radius: 0 0 25px 25px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            margin: 0 10px; /* Reduced margin slightly for compactness */
+            box-shadow: inset 5px 0 10px rgba(0,0,0,0.2), 2px 2px 5px rgba(0,0,0,0.3);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .tube-label {
+            position: absolute;
+            top: -30px;
+            width: 100%;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ccc;
+        }
+
+        /* Liquid Style */
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: rgba(200, 240, 255, 0.4);
+            transition: height 1s ease-in-out, background-color 3s ease;
+            z-index: 1;
+        }
+
+        /* Metal Piece Style */
+        .metal-piece {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            transition: bottom 0.5s cubic-bezier(0.5, 0, 0.5, 1);
+            z-index: 2;
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .metal-visible {
+            bottom: 10px !important;
+            opacity: 1 !important;
+        }
+
+        /* Specific Metal Appearances */
+        .metal-mg { background: #E0E0E0; width: 20px; height: 10px; border-radius: 2px; }
+        .metal-al { background: #D3D3D3; width: 15px; height: 15px; transform: translateX(-50%) rotate(45deg); }
+        .metal-zn, .metal-fe, .metal-cu { 
+            background: transparent; 
+            width: auto; height: auto;
+            box-shadow: none; border: none; border-radius: 0;
+        }
+
+        /* Bubbles Animation */
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            bottom: 10px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-150px) scale(1.2); opacity: 0; }
+        }
+
+        /* Equation Box Text */
+        .equation-display {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.2rem;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            margin-top: 10px;
+            padding: 5px;
+            color: #FFF;
+        }
+
+        /* Panel Borders */
+        .panel-3d {
+            background-color: #FDF5E6;
+            border: 4px solid #DEB887;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1), 5px 5px 15px rgba(0,0,0,0.5);
+            border-radius: 15px;
+            color: #333;
+        }
+    </style>
+</head>
+<body class="flex bg-gray-900">
+
+    <!-- Audio Element (Hidden) -->
+    <audio id="bgMusic" loop>
+        <source src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Beethoven_Moonlight_1st_movement.ogg" type="audio/ogg">
+    </audio>
+
+    <!-- LEFT PANEL: EXPERIMENT & OBSERVATION (2/3) -->
+    <section class="w-2/3 h-full flex flex-col relative border-r border-gray-700 bg-gradient-to-b from-gray-800 to-black">
+        
+        <!-- 1. Header Area: Controls & Title -->
+        <!-- Changed to flex-col to stack controls above title -->
+        <header class="w-full flex flex-col py-4 shrink-0 z-50">
+            
+            <!-- Row 1: Music Controls (Left Aligned) -->
+            <div class="flex justify-start px-4 mb-2 w-full">
+                <button id="btnToggleMusic" class="flex items-center bg-pink-600 hover:bg-pink-700 text-white px-3 py-1 rounded-full shadow-lg transition text-sm mr-3">
+                    <span class="text-xl mr-1">🌸</span> Bật/Tắt
+                </button>
+                <div class="relative">
+                    <input type="file" id="musicFile" accept=".mp3,audio/*" class="hidden" />
+                    <button onclick="document.getElementById('musicFile').click()" class="flex items-center bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded-full shadow-lg transition text-sm">
+                        <span class="text-xl mr-1">🌼</span> Mở nhạc
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Title (Centered) -->
+            <div class="text-center w-full">
+                <h1 class="text-2xl font-bold text-yellow-400 flex items-center justify-center gap-2">
+                    <span class="text-3xl">⚛️</span> KHÁM PHÁ TÍNH CHẤT HÓA HỌC CỦA ACID <span class="text-3xl">⚛️</span>
+                </h1>
+                <h2 class="text-lg text-blue-300 mt-1">
+                    DUNG DỊCH ACID TÁC DỤNG VỚI KIM LOẠI
+                </h2>
+            </div>
+        </header>
+
+        <!-- 2. Main Stage: Tubes & Rack (Flexible Space) -->
+        <main class="flex-grow flex flex-col justify-center items-center relative w-full overflow-hidden">
+            <!-- Tube Wrapper -->
+            <div class="relative px-8 pb-4 mt-4">
+                <!-- Wooden Rack Graphic (Visual only, relative to this wrapper) -->
+                <div class="absolute bottom-[20px] left-1/2 transform -translate-x-1/2 w-[110%] h-5 bg-[#5D4037] rounded shadow-xl z-0 border-t border-[#795548]"></div>
+                
+                <!-- Tubes Container -->
+                <div class="flex items-end justify-center gap-4 z-10 relative">
+                    <!-- Tube 1 (Mg) -->
+                    <div class="test-tube" id="tube-0">
+                        <div class="tube-label">Ống 1</div>
+                        <div class="liquid" id="liquid-0"></div>
+                        <div class="metal-piece metal-mg" id="metal-0"></div>
+                    </div>
+                    <!-- Tube 2 (Al) -->
+                    <div class="test-tube" id="tube-1">
+                        <div class="tube-label">Ống 2</div>
+                        <div class="liquid" id="liquid-1"></div>
+                        <div class="metal-piece metal-al" id="metal-1"></div>
+                    </div>
+                    <!-- Tube 3 (Zn) -->
+                    <div class="test-tube" id="tube-2">
+                        <div class="tube-label">Ống 3</div>
+                        <div class="liquid" id="liquid-2"></div>
+                        <div class="metal-piece metal-zn" id="metal-2">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="#64748b" stroke="none">
+                                <path d="M4 12l3-3l4 1l-2 5z"/>
+                                <circle cx="15" cy="14" r="3.5"/>
+                                <path d="M10 16l5 4l-4 2l-3-3z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <!-- Tube 4 (Fe) -->
+                    <div class="test-tube" id="tube-3">
+                        <div class="tube-label">Ống 4</div>
+                        <div class="liquid" id="liquid-3"></div>
+                        <div class="metal-piece metal-fe" id="metal-3">
+                            <svg width="12" height="28" viewBox="0 0 12 28" fill="#4b5563">
+                              <rect x="0" y="0" width="12" height="4" rx="1"/>
+                              <polygon points="3,4 9,4 6,28"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <!-- Tube 5 (Cu) -->
+                    <div class="test-tube" id="tube-4">
+                        <div class="tube-label">Ống 5</div>
+                        <div class="liquid" id="liquid-4"></div>
+                        <div class="metal-piece metal-cu" id="metal-4">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.5" stroke-linecap="round">
+                                <path d="M4 10c0-3 2-5 5-5s5 2 5 5"/>
+                                <path d="M4 14c0-3 2-5 5-5s5 2 5 5"/>
+                                <path d="M4 18c0-3 2-5 5-5s5 2 5 5"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. Footer Area: Equation Panel -->
+        <footer class="w-full p-6 shrink-0 z-20">
+            <div class="panel-3d w-full p-3 flex flex-col gap-2">
+                <div id="equationDisplay" class="equation-display text-blue-900 font-bold text-2xl text-center bg-white/50 w-full rounded h-14">
+                    Chọn nút phản ứng bên dưới để xem phương trình
+                </div>
+                <div class="flex justify-between gap-2 mt-1">
+                    <button onclick="showEquation(0)" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded text-sm font-bold shadow-md transform active:scale-95 transition">Mg</button>
+                    <button onclick="showEquation(1)" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-2 rounded text-sm font-bold shadow-md transform active:scale-95 transition">Al</button>
+                    <button onclick="showEquation(2)" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white py-2 rounded text-sm font-bold shadow-md transform active:scale-95 transition">Zn</button>
+                    <button onclick="showEquation(3)" class="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded text-sm font-bold shadow-md transform active:scale-95 transition">Fe</button>
+                    <button onclick="showEquation(4)" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded text-sm font-bold shadow-md transform active:scale-95 transition">Cu</button>
+                </div>
+            </div>
+        </footer>
+    </section>
+
+    <!-- RIGHT PANEL: INVENTORY & ACTIONS (1/3) -->
+    <aside class="w-1/3 h-full p-4 flex flex-col bg-gray-800 border-l border-gray-600">
+        <div class="panel-3d flex-grow flex flex-col p-4 overflow-y-auto">
+            
+            <!-- Chemicals Header -->
+            <div class="flex items-center justify-center mb-4 border-b border-gray-400 pb-2">
+                <span class="text-3xl mr-2">⚗️</span>
+                <h3 class="text-green-700 font-bold text-xl uppercase">Hóa chất & Dụng cụ</h3>
+            </div>
+
+            <!-- Acid Section -->
+            <div class="flex flex-col items-center mb-6 bg-yellow-50/50 p-3 rounded-lg border border-yellow-200">
+                <div class="text-center font-bold mb-2 text-gray-700">Bước 1: Dung dịch Acid</div>
+                <button id="acidBtn" onclick="addAcid()" class="btn-3d bg-white hover:bg-yellow-50 border-2 border-yellow-600 rounded-xl p-3 flex flex-col items-center w-full shadow-sm">
+                    <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-1 text-blue-500">
+                        <path d="M10 2v7.31l-4.5 9.49a1 1 0 0 0 .9 1.4h11.2a1 1 0 0 0 .9-1.4L14 9.31V2"/>
+                        <path d="M8.5 2h7"/>
+                        <path d="M10 14h4" stroke="lightblue" opacity="0.6"/>
+                    </svg>
+                    <span class="font-bold text-xl text-red-600">HCl</span>
+                    <span class="text-xs text-gray-500">(Nhấp để rót)</span>
+                </button>
+            </div>
+
+            <!-- Metals Section -->
+            <div class="flex flex-col gap-2 flex-grow">
+                <div class="text-center font-bold mb-1 text-gray-700">Bước 2: Chọn Kim Loại</div>
+                
+                <button onclick="addMetal(0)" class="btn-3d bg-white hover:bg-gray-50 border border-gray-300 rounded-lg p-2 flex items-center justify-between">
+                    <span class="font-bold text-lg text-gray-800">Mg</span>
+                    <span class="text-sm text-gray-600">Magnesium (Ống 1)</span>
+                    <div class="w-6 h-3 bg-gray-300 rounded-sm"></div>
+                </button>
+
+                <button onclick="addMetal(1)" class="btn-3d bg-white hover:bg-gray-50 border border-gray-300 rounded-lg p-2 flex items-center justify-between">
+                    <span class="font-bold text-lg text-gray-800">Al</span>
+                    <span class="text-sm text-gray-600">Aluminium (Ống 2)</span>
+                    <div class="w-6 h-6 bg-gray-300 transform rotate-45 scale-75"></div>
+                </button>
+
+                <button onclick="addMetal(2)" class="btn-3d bg-white hover:bg-gray-50 border border-gray-300 rounded-lg p-2 flex items-center justify-between">
+                    <span class="font-bold text-lg text-gray-800">Zn</span>
+                    <span class="text-sm text-gray-600">Zinc (Ống 3)</span>
+                    <div class="scale-75"><svg width="24" height="24" viewBox="0 0 24 24" fill="#64748b"><path d="M4 12l3-3l4 1l-2 5z"/><circle cx="15" cy="14" r="3.5"/><path d="M10 16l5 4l-4 2l-3-3z"/></svg></div>
+                </button>
+
+                <button onclick="addMetal(3)" class="btn-3d bg-white hover:bg-gray-50 border border-gray-300 rounded-lg p-2 flex items-center justify-between">
+                    <span class="font-bold text-lg text-gray-800">Fe</span>
+                    <span class="text-sm text-gray-600">Iron (Ống 4)</span>
+                    <div class="scale-75"><svg width="12" height="28" viewBox="0 0 12 28" fill="#4b5563"><rect x="0" y="0" width="12" height="4" rx="1"/><polygon points="3,4 9,4 6,28"/></svg></div>
+                </button>
+
+                <button onclick="addMetal(4)" class="btn-3d bg-white hover:bg-gray-50 border border-gray-300 rounded-lg p-2 flex items-center justify-between">
+                    <span class="font-bold text-lg text-gray-800">Cu</span>
+                    <span class="text-sm text-gray-600">Copper (Ống 5)</span>
+                    <div class="scale-75"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"><path d="M4 10c0-3 2-5 5-5s5 2 5 5"/><path d="M4 14c0-3 2-5 5-5s5 2 5 5"/><path d="M4 18c0-3 2-5 5-5s5 2 5 5"/></svg></div>
+                </button>
+            </div>
+
+            <div class="mt-4 pt-2 border-t border-gray-300">
+                <button onclick="resetExperiment()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded shadow-lg transition uppercase flex justify-center items-center gap-2">
+                    <span>🔄</span> Làm lại thí nghiệm
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- JS Logic -->
+    <script>
+        // --- Variables ---
+        let currentAcidTube = 0; 
+        let tubeStates = [
+            { hasAcid: false, hasMetal: false, type: 'Mg' },
+            { hasAcid: false, hasMetal: false, type: 'Al' },
+            { hasAcid: false, hasMetal: false, type: 'Zn' },
+            { hasAcid: false, hasMetal: false, type: 'Fe' },
+            { hasAcid: false, hasMetal: false, type: 'Cu' }
+        ];
+        
+        // Music Logic
+        const bgMusic = document.getElementById('bgMusic');
+        const btnToggleMusic = document.getElementById('btnToggleMusic');
+        const musicFileInput = document.getElementById('musicFile');
+        let isPlaying = false;
+
+        musicFileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const fileURL = URL.createObjectURL(file);
+                bgMusic.src = fileURL;
+                bgMusic.play();
+                isPlaying = true;
+                btnToggleMusic.classList.add('ring-2', 'ring-white');
+            }
+        });
+
+        btnToggleMusic.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                isPlaying = false;
+                btnToggleMusic.classList.remove('ring-2', 'ring-white');
+            } else {
+                bgMusic.play().catch(e => alert("Vui lòng chọn bài nhạc trước."));
+                isPlaying = true;
+                btnToggleMusic.classList.add('ring-2', 'ring-white');
+            }
+        });
+
+        // --- Core Functions ---
+
+        function addAcid() {
+            if (currentAcidTube >= 5) {
+                alert("Đã rót đầy cả 5 ống nghiệm!");
+                return;
+            }
+            const liquid = document.getElementById(`liquid-${currentAcidTube}`);
+            liquid.style.height = '60%'; 
+            tubeStates[currentAcidTube].hasAcid = true;
+            currentAcidTube++;
+        }
+
+        function addMetal(index) {
+            if (!tubeStates[index].hasAcid) {
+                alert("Hãy rót Acid vào ống nghiệm " + (index+1) + " trước!");
+                return;
+            }
+            if (tubeStates[index].hasMetal) {
+                alert("Đã có kim loại trong ống này rồi!");
+                return;
+            }
+
+            const metal = document.getElementById(`metal-${index}`);
+            metal.classList.add('metal-visible');
+            tubeStates[index].hasMetal = true;
+
+            setTimeout(() => {
+                startReaction(index);
+            }, 600);
+        }
+
+        function startReaction(index) {
+            const tube = document.getElementById(`tube-${index}`);
+            const liquid = document.getElementById(`liquid-${index}`);
+            const type = tubeStates[index].type;
+
+            if (type === 'Mg') {
+                createBubbles(tube, 50, 50); 
+                liquid.style.transition = "background-color 0.5s";
+                liquid.style.boxShadow = "inset 0 0 20px rgba(255,255,255,0.5)";
+            } 
+            else if (type === 'Al') {
+                setTimeout(() => { createBubbles(tube, 80, 70); }, 1500); 
+            }
+            else if (type === 'Zn') {
+                createBubbles(tube, 200, 100); 
+            }
+            else if (type === 'Fe') {
+                createBubbles(tube, 600, 150);
+                setTimeout(() => { liquid.style.backgroundColor = "rgba(200, 255, 200, 0.6)"; }, 2000);
+            }
+            else if (type === 'Cu') { }
+        }
+
+        function createBubbles(container, interval, speedFactor) {
+            if (!container.querySelector('.liquid').style.height || container.querySelector('.liquid').style.height === '0%') return;
+
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            
+            const size = Math.random() * 6 + 2 + 'px';
+            const left = Math.random() * 30 + 10 + 'px';
+            
+            bubble.style.width = size;
+            bubble.style.height = size;
+            bubble.style.left = left;
+            
+            const duration = (Math.random() * 1 + 1) + 's';
+            bubble.style.animation = `rise ${duration} linear forwards`;
+
+            container.appendChild(bubble);
+
+            setTimeout(() => { if (container.contains(bubble)) container.removeChild(bubble); }, 2000);
+
+            const hasMetal = tubeStates[parseInt(container.id.split('-')[1])].hasMetal;
+            if (hasMetal) {
+                setTimeout(() => createBubbles(container, interval, speedFactor), interval);
+            }
+        }
+
+        function showEquation(index) {
+            const display = document.getElementById('equationDisplay');
+            let content = "";
+            switch(index) {
+                case 0:
+                    content = "Mg + 2HCl &rarr; MgCl<sub>2</sub> + H<sub>2</sub>&uarr;";
+                    display.style.color = "#1e3a8a"; break;
+                case 1:
+                    content = "2Al + 6HCl &rarr; 2AlCl<sub>3</sub> + 3H<sub>2</sub>&uarr;";
+                    display.style.color = "#c2410c"; break;
+                case 2:
+                    content = "Zn + 2HCl &rarr; ZnCl<sub>2</sub> + H<sub>2</sub>&uarr;";
+                    display.style.color = "#854d0e"; break;
+                case 3:
+                    content = "Fe + 2HCl &rarr; FeCl<sub>2</sub> + H<sub>2</sub>&uarr;";
+                    display.style.color = "#14532d"; break;
+                case 4:
+                    content = "KHÔNG XẢY RA PHẢN ỨNG";
+                    display.style.color = "#dc2626"; break;
+            }
+            display.innerHTML = content;
+        }
+
+        function resetExperiment() {
+            currentAcidTube = 0;
+            tubeStates.forEach(t => { t.hasAcid = false; t.hasMetal = false; });
+
+            for(let i=0; i<5; i++) {
+                const liquid = document.getElementById(`liquid-${i}`);
+                liquid.style.height = '0%';
+                liquid.style.backgroundColor = "rgba(200, 240, 255, 0.4)";
+                liquid.style.boxShadow = "none";
+
+                const metal = document.getElementById(`metal-${i}`);
+                metal.classList.remove('metal-visible');
+
+                const tube = document.getElementById(`tube-${i}`);
+                const bubbles = tube.querySelectorAll('.bubble');
+                bubbles.forEach(b => b.remove());
+            }
+
+            document.getElementById('equationDisplay').innerText = "Chọn nút phản ứng bên dưới để xem phương trình";
+            document.getElementById('equationDisplay').style.color = "#1e3a8a";
+        }
+    </script>
+</body>
+</html>
